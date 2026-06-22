@@ -1127,16 +1127,39 @@ function drawEnemy(enemy) {
   const img = frames[Math.floor(enemy.t * 9) % frames.length];
   ctx.save();
   ctx.translate(enemy.x, enemy.y);
-  ctx.scale(-1, 1);
   ctx.rotate(Math.sin(enemy.t * 4) * 0.09);
   const scale = enemy.type === "guard" ? 1.18 : enemy.type === "burst" ? 0.92 : 1;
   drawImageCentered(img, 0, 0, 104 * scale, 72 * scale);
-  ctx.scale(-1, 1);
   if (enemy.type === "guard") drawCrown(-2, -48, 30);
   if (enemy.flash > 0) {
-    ctx.globalCompositeOperation = "source-atop";
-    ctx.fillStyle = "rgba(255,255,255,0.55)";
-    ctx.fillRect(-80, -70, 160, 140);
+    drawEnemyHitFlash(enemy, scale);
+  }
+  ctx.restore();
+}
+
+function drawEnemyHitFlash(enemy, scale) {
+  const pulse = clamp(enemy.flash / 0.08, 0, 1);
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = 0.3 + pulse * 0.55;
+  ctx.strokeStyle = "#fff7bd";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.ellipse(-2, -1, 48 * scale, 30 * scale, -0.12, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#ffffff";
+  for (let i = 0; i < 5; i += 1) {
+    const angle = enemy.t * 5 + i * 1.26;
+    const x = Math.cos(angle) * 36 * scale;
+    const y = Math.sin(angle) * 23 * scale;
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y);
+    ctx.lineTo(x + 8, y);
+    ctx.moveTo(x, y - 8);
+    ctx.lineTo(x, y + 8);
+    ctx.stroke();
   }
   ctx.restore();
 }
